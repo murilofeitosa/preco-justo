@@ -1,5 +1,7 @@
 # Preço Justo
 
+Site no ar: https://preco-justo-roan.vercel.app
+
 Calculadora de preço justo para **carros e motos** usados. Você digita o nome do veículo, o app traz a **tabela FIPE** do mês, mostra a **evolução da FIPE no ano** e ajusta o valor por quilometragem, conservação, histórico, tendência de mercado e anúncios comparáveis.
 
 Site estático (HTML, CSS e JavaScript puros, sem build) com uma função serverless opcional para a Vercel.
