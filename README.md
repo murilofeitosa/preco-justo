@@ -26,7 +26,7 @@ js/core.js            cálculo, critérios, busca e série da FIPE (sem DOM, tes
 js/fipe.js            cliente da FIPE: cache, contador de consultas, modo demonstração
 js/demo-data.js       dados de EXEMPLO usados quando a API não responde
 js/app.js             interface e gráfico
-api/fipe/[...path].js proxy da Vercel (token no servidor + cache de borda)
+api/fipe.js           proxy da Vercel (token no servidor + cache de borda)
 tests/                testes (node:test, sem dependências)
 ```
 

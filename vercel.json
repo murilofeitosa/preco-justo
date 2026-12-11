@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/api/fipe/:path*", "destination": "/api/fipe" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

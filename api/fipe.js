@@ -37,9 +37,23 @@ function cacheHeader(path, hasRef) {
   return 'public, s-maxage=21600, stale-while-revalidate=86400';
 }
 
+/* O caminho vem de req.query.path (texto ou lista) ou, se faltar, da própria URL.
+   A regra de reescrita do vercel.json manda /api/fipe/* para esta função. */
+function pathParts(req) {
+  const q = req.query && req.query.path;
+  if (q !== undefined && q !== '') return (Array.isArray(q) ? q : String(q).split('/')).filter(Boolean);
+  try {
+    return new URL(req.url || '', 'http://localhost').pathname.replace(/^\/api\/fipe\/?/, '').split('/').filter(Boolean);
+  } catch (e) { return []; }
+}
+function refParam(req) {
+  if (req.query && req.query.reference !== undefined) return req.query.reference;
+  try { return new URL(req.url || '', 'http://localhost').searchParams.get('reference') ?? undefined; } catch (e) { return undefined; }
+}
+
 async function handler(req, res) {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ error: 'Método não permitido.' }); }
-  const target = buildUpstream(req.query && req.query.path, req.query);
+  const target = buildUpstream(pathParts(req), { reference: refParam(req) });
   if (!target) return res.status(400).json({ error: 'Rota não permitida.' });
 
   const headers = { accept: 'application/json' };
@@ -60,3 +74,4 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.buildUpstream = buildUpstream;
 module.exports.cacheHeader = cacheHeader;
+module.exports.pathParts = pathParts;

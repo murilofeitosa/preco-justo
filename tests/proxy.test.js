@@ -1,8 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const handler = require('../api/fipe/[...path].js');
-const { buildUpstream, cacheHeader } = handler;
+const handler = require('../api/fipe.js');
+const { buildUpstream, cacheHeader, pathParts } = handler;
 
 test('aceita só rotas conhecidas', () => {
   assert.equal(buildUpstream(['references'], {}).url, 'https://fipe.api.br/api/v2/references');
@@ -66,4 +66,21 @@ test('handler repassa a resposta, usa o token e rejeita métodos e rotas inváli
   await handler({ method: 'GET', query: { path: ['cars', 'brands'] } }, res);
   assert.equal(res.code, 502);
   delete process.env.FIPE_TOKEN;
+});
+
+test('caminho vindo da URL, de texto com barras ou de lista', () => {
+  assert.deepEqual(pathParts({ url: '/api/fipe/cars/brands/21/models?x=1' }), ['cars', 'brands', '21', 'models']);
+  assert.deepEqual(pathParts({ url: '/api/fipe/references' }), ['references']);
+  assert.deepEqual(pathParts({ query: { path: 'cars/brands' }, url: '/api/fipe' }), ['cars', 'brands']);
+  assert.deepEqual(pathParts({ query: { path: ['motorcycles', 'brands'] } }), ['motorcycles', 'brands']);
+  assert.deepEqual(pathParts({ url: '/api/fipe' }), []);
+});
+
+test('handler usa a URL quando o framework não preenche query.path', async () => {
+  let seen;
+  global.fetch = async (url) => { seen = url; return { ok: true, status: 200, text: async () => '[]' }; };
+  const res = mockRes();
+  await handler({ method: 'GET', url: '/api/fipe/cars/XYZ-1/years/2020-1?reference=337', query: {} }, res);
+  assert.equal(res.code, 200);
+  assert.equal(seen, 'https://fipe.api.br/api/v2/cars/XYZ-1/years/2020-1?reference=337');
 });
