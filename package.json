@@ -1,0 +1,12 @@
+{
+  "name": "preco-justo",
+  "version": "1.0.0",
+  "description": "Calculadora de preço justo para carros e motos, com tabela FIPE e gráfico de evolução.",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "test": "node --test tests/core.test.js tests/fipe.test.js tests/proxy.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

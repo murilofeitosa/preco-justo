@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preço Justo</title>
+<meta name="claude:search" content="Calculadora de preço justo para carros e motos usados. Busca o veículo pelo nome, traz a tabela FIPE do mês, mostra a evolução da FIPE em um gráfico e ajusta o valor por quilometragem, conservação, histórico, tendência de mercado e anúncios comparáveis. Mostra faixa de negociação e estratégia para comprar ou vender.">
+<meta name="description" content="Calculadora de preço justo para carros e motos, com FIPE e gráfico de evolução.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Avaliação de carros e motos</p>
+    <h1>Preço Justo</h1>
+    <p class="lead">Busque o veículo, traga a FIPE do mês e ajuste por quilometragem, conservação, histórico e mercado. No fim você vê o preço justo, a faixa de negociação e quanto cada critério pesou.</p>
+    <div class="source" id="source" role="status"><span class="dot"></span><p>Conectando à tabela FIPE…</p></div>
+  </header>
+
+  <section class="vehicle" aria-label="Veículo e tabela FIPE">
+    <div class="panel stack">
+      <div>
+        <h2 class="sec">Veículo</h2>
+        <p class="hint">Digite marca ou modelo, como “honda biz”, “onix” ou “yamaha fazer”. Funciona para carros e motos.</p>
+        <div class="field combo">
+          <label for="q">Buscar veículo</label>
+          <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="Ex.: honda cg 160, vw gol, hb20"
+                 role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+          <ul class="results" id="results" role="listbox" aria-label="Resultados da busca" hidden></ul>
+          <small id="searchNote" role="status"></small>
+        </div>
+      </div>
+
+      <div class="grid">
+        <fieldset class="seg"><legend>Tipo</legend>
+          <div class="opts">
+            <label><input type="radio" name="vtype" id="tCar" value="car" checked><span>Carro</span></label>
+            <label><input type="radio" name="vtype" id="tMoto" value="moto"><span>Moto</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="seg"><legend>Estou</legend>
+          <div class="opts">
+            <label><input type="radio" name="mode" id="modeBuy" value="buy" checked><span>Comprando</span></label>
+            <label><input type="radio" name="mode" id="modeSell" value="sell"><span>Vendendo</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1"><label for="modelo">Nome do veículo</label><input type="text" id="modelo" value="Exemplo: hatch 1.0 flex"></div>
+        <div class="field"><label for="ano">Ano do modelo</label><input type="number" id="ano" inputmode="numeric" min="1990" max="2100" value="2020"></div>
+        <div class="field" id="fyearBox" hidden><label for="fyear">Versão na FIPE</label><select id="fyear"></select></div>
+        <div class="field"><label for="km">Quilometragem</label><input type="number" id="km" inputmode="numeric" min="0" step="1000" value="78000"><small id="kmNote"></small></div>
+        <div class="field"><label for="fipe">Valor na FIPE (R$)</label><input type="number" id="fipe" inputmode="decimal" min="0" step="100" value="62000"><span class="badge" id="fipeBadge"></span></div>
+        <div class="field"><label for="ask" id="askLabel">Preço pedido (R$)</label><input type="number" id="ask" inputmode="decimal" min="0" step="100" value="66900"><small>Deixe vazio para só calcular.</small></div>
+      </div>
+    </div>
+
+    <div class="panel chartcard">
+      <div class="charthead">
+        <div>
+          <h2 class="sec">Evolução da FIPE</h2>
+          <p id="chartMeta">Escolha um veículo para ver os últimos meses da tabela.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost small" id="completeBtn" hidden>Completar o ano</button>
+          <button type="button" class="ghost small" id="tableBtn" hidden aria-pressed="false">Ver como tabela</button>
+        </div>
+      </div>
+      <div class="chartbox" id="chartBox" tabindex="0" aria-label="Gráfico da FIPE. Use as setas para ver cada mês."></div>
+      <div class="tablewrap" id="chartTable" hidden></div>
+      <div class="cstats" id="chartStats"></div>
+      <p class="status" id="chartStatus" role="status"></p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside aria-live="polite" aria-label="Resultado da avaliação">
+      <div class="headline">
+        <div class="k" id="fairLabel">Preço justo estimado</div>
+        <div class="fair" id="fair">R$ 0</div>
+        <div class="range">Faixa de negociação <b id="rangeTxt"></b></div>
+        <div class="verdict" id="verdictBox" hidden>
+          <div class="row"><span class="pill" id="verdictPill"></span><span class="range" id="gapTxt"></span></div>
+          <p id="verdictMsg"></p>
+        </div>
+        <div class="strategy" id="strategy"></div>
+        <div class="stats" id="stats">
+          <div class="stat" id="resaleStat"><div class="k range">Comprar para revender até</div><div class="v" id="resale"></div></div>
+          <div class="stat"><div class="k range">Ajuste total sobre a FIPE</div><div class="v" id="totalAdj"></div></div>
+        </div>
+        <div class="conf">
+          <div class="row"><span>Confiança</span><span class="pill" id="confPill"></span><span class="meter"><i id="confBar"></i></span></div>
+          <p id="confTip"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Como chegou nesse valor</h2>
+        <div class="bd" id="breakdown"></div>
+        <div class="actions" style="margin-top:12px">
+          <button type="button" id="saveBtn">Salvar avaliação</button>
+          <button type="button" class="ghost" id="copyBtn">Copiar resumo</button>
+          <span class="status" id="copyStatus" role="status"></span>
+        </div>
+        <textarea class="fallback" id="fallback" readonly hidden aria-label="Resumo da avaliação"></textarea>
+      </div>
+    </aside>
+
+    <form id="form" onsubmit="return false">
+      <fieldset class="sec">
+        <legend>Conservação</legend>
+        <p class="hint">Dê nota de 1 a 5 depois de ver o veículo de perto. Mecânica pesa mais que estética.</p>
+        <div class="sliders" id="sliders"></div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Histórico</legend>
+        <p class="hint">Marque o que for verdadeiro e comprovado. O ajuste aparece ao lado de cada item.</p>
+        <div class="checks" id="hist"></div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Mercado</legend>
+        <div class="grid">
+          <div class="field"><label for="trend">Tendência de preço do modelo</label>
+            <select id="trend">
+              <option value="4">Em alta forte (+4%)</option>
+              <option value="2">Em alta (+2%)</option>
+              <option value="0" selected>Estável (0%)</option>
+              <option value="-2">Em queda (−2%)</option>
+              <option value="-4">Em queda forte (−4%)</option>
+            </select>
+            <small id="trendNote">Com o gráfico da FIPE carregado, a tendência é sugerida automaticamente.</small>
+            <button type="button" class="link" id="trendUse" hidden></button></div>
+          <div class="field"><label for="liq">Facilidade de revenda</label>
+            <select id="liq">
+              <option value="1.5">Vende rápido (+1,5%)</option>
+              <option value="0" selected>Normal (0%)</option>
+              <option value="-2.5">Vende devagar (−2,5%)</option>
+            </select><small>Quanto tempo anúncios iguais ficam no ar.</small></div>
+          <div class="field"><label for="margin">Margem para revender (%)</label><input type="number" id="margin" inputmode="decimal" min="0" max="40" step="1" value="10"><small>Usada no teto de compra para revenda.</small></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Anúncios comparáveis</legend>
+        <p class="hint">Mesmo modelo e ano na sua região. Cada anúncio é ajustado pela diferença de quilometragem, e valores muito fora da mediana ficam de fora. Com 3 ou mais, eles pesam até 60% do resultado.</p>
+        <div class="comps" id="comps"></div>
+        <div class="actions"><button type="button" class="ghost small" id="addComp">Adicionar anúncio</button><span class="status" id="compsNote"></span></div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Custos</legend>
+        <div class="grid">
+          <div class="field"><label for="repairs">Reparos e revisão necessários (R$)</label><input type="number" id="repairs" inputmode="decimal" min="0" step="50" value="0"><small>Pneus, bateria, freios, lataria.</small></div>
+          <div class="field"><label for="debts">Débitos a quitar (R$)</label><input type="number" id="debts" inputmode="decimal" min="0" step="50" value="0"><small>IPVA, multas, licenciamento atrasados.</small></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Avaliações salvas</legend>
+        <div class="saved" id="saved"></div>
+      </fieldset>
+
+      <fieldset class="sec">
+        <legend>Referência</legend>
+        <details>
+          <summary>Como o cálculo funciona</summary>
+          <ul>
+            <li><b>Quilometragem:</b> esperado de 12.000 km por ano em carros e 7.000 km por ano em motos. Acima disso o preço cai (1,6% a cada 10.000 km no carro, 1,8% a cada 5.000 km na moto). Abaixo, sobe 1% por faixa.</li>
+            <li><b>Conservação:</b> média ponderada das notas. Nota 4 não altera o preço. Abaixo, −4% por ponto. Acima, +2,5% por ponto.</li>
+            <li><b>Histórico, tendência e revenda:</b> percentuais fixos mostrados em cada campo, somados.</li>
+            <li><b>Tendência:</b> sugerida pela variação da FIPE nos últimos 3 meses. Alta ou queda de 1% a 3% vale ±2%. Acima de 3% vale ±4%.</li>
+            <li><b>Ajuste total:</b> limitado entre −45% e +15% sobre a FIPE.</li>
+            <li><b>Anúncios:</b> cada preço vira 95% (fechamento), é corrigido pela quilometragem e entra pela mediana. O peso vai de 30% (1 anúncio) a 60% (5 ou mais).</li>
+            <li><b>Reparos e débitos:</b> descontados em reais do resultado.</li>
+            <li><b>Faixa de negociação:</b> de 5% abaixo a 4% acima do preço justo.</li>
+            <li><b>Confiança:</b> sobe com FIPE real, anúncios comparáveis, quilometragem informada e histórico de 6 meses ou mais.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Antes de fechar negócio</summary>
+          <ul>
+            <li>Peça consulta de leilão, sinistro e restrições pelo chassi.</li>
+            <li>Confira débitos e alienação no Detran do estado.</li>
+            <li>Faça laudo cautelar em empresa independente.</li>
+            <li>Compare com pelo menos três anúncios reais da região.</li>
+            <li>Preço muito abaixo do mercado pede explicação. Descubra o motivo antes de comemorar.</li>
+          </ul>
+        </details>
+      </fieldset>
+    </form>
+  </div>
+  <footer>A tabela FIPE é uma referência de preço médio e não o valor de uma venda. Os percentuais de ajuste são estimativas do app e podem ser alterados em js/core.js.</footer>
+</div>
+
+<div class="dock" aria-hidden="true">
+  <div><span class="l" id="dockLabel">Preço justo</span><strong id="dockFair">R$ 0</strong></div>
+  <span class="pill none" id="dockPill">Sem preço pedido</span>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/fipe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
