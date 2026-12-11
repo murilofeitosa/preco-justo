@@ -136,6 +136,19 @@
       dp.className = 'pill ' + v.cls; dp.textContent = v.t;
     } else { dp.className = 'pill none'; dp.textContent = sell ? 'Sem preço de anúncio' : 'Sem preço pedido'; }
 
+    /* Régua: onde o preço pedido cai em relação à faixa de negociação. */
+    var gg = $('gauge'), hasAsk = s.ask > 0;
+    gg.hidden = !(r.fair > 0);
+    if (r.fair > 0) {
+      var glo = Math.min(r.low, hasAsk ? s.ask : r.low) * 0.97, ghi = Math.max(r.high, hasAsk ? s.ask : r.high) * 1.03;
+      var gp = function (x) { return Math.max(0, Math.min(100, (x - glo) / (ghi - glo) * 100)); };
+      $('gZone').style.left = gp(r.low) + '%'; $('gZone').style.width = (gp(r.high) - gp(r.low)) + '%';
+      $('gFair').style.left = gp(r.fair) + '%';
+      $('gAsk').hidden = !hasAsk;
+      if (hasAsk) { $('gAsk').style.left = gp(s.ask) + '%'; $('gAskTxt').textContent = (sell ? 'Seu preço ' : 'Pedido ') + money(s.ask); }
+      $('gLo').textContent = money(r.low); $('gHi').textContent = money(r.high);
+    }
+
     var c = r.confidence, cc = c.level === 'alta' ? 'pos' : c.level === 'média' ? 'warn' : 'neg';
     $('confPill').className = 'pill ' + cc; $('confPill').textContent = c.level;
     $('confBar').style.width = c.score + '%';

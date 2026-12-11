@@ -6,16 +6,21 @@
 <title>Preço Justo</title>
 <meta name="claude:search" content="Calculadora de preço justo para carros e motos usados. Busca o veículo pelo nome, traz a tabela FIPE do mês, mostra a evolução da FIPE em um gráfico e ajusta o valor por quilometragem, conservação, histórico, tendência de mercado e anúncios comparáveis. Mostra faixa de negociação e estratégia para comprar ou vender.">
 <meta name="description" content="Calculadora de preço justo para carros e motos, com FIPE e gráfico de evolução.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="eyebrow">Avaliação de carros e motos</p>
-    <h1>Preço Justo</h1>
-    <p class="lead">Busque o veículo, traga a FIPE do mês e ajuste por quilometragem, conservação, histórico e mercado. No fim você vê o preço justo, a faixa de negociação e quanto cada critério pesou.</p>
-    <div class="source" id="source" role="status"><span class="dot"></span><p>Conectando à tabela FIPE…</p></div>
+    <div class="brandbar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0D1B3F"/><path d="M9 26a11 11 0 1 1 22 0" fill="none" stroke="#F5B82E" stroke-width="3.5" stroke-linecap="round"/><path d="M20 26l5-8" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="26" r="2.4" fill="#fff"/></svg>
+        <div><b>Preço Justo</b><span>Carros e motos usados</span></div>
+      </div>
+      <div class="source" id="source" role="status"><span class="dot"></span><p>Conectando à tabela FIPE…</p></div>
+    </div>
+    <h1>Quanto vale este veículo de verdade?</h1>
+    <p class="lead">Busque o modelo, traga a FIPE do mês e ajuste por quilometragem, conservação, histórico e mercado. Você vê o preço justo, a faixa de negociação e quanto cada critério pesou.</p>
   </header>
 
   <section class="vehicle" aria-label="Veículo e tabela FIPE">
@@ -81,6 +86,10 @@
         <div class="k" id="fairLabel">Preço justo estimado</div>
         <div class="fair" id="fair">R$ 0</div>
         <div class="range">Faixa de negociação <b id="rangeTxt"></b></div>
+        <div class="gauge" id="gauge" aria-hidden="true" hidden>
+          <div class="track"><i class="zone" id="gZone"></i><b class="mk fair" id="gFair"><em>Justo</em></b><b class="mk ask" id="gAsk" hidden><em id="gAskTxt">Pedido</em></b></div>
+          <div class="lbls"><span id="gLo"></span><span id="gHi"></span></div>
+        </div>
         <div class="verdict" id="verdictBox" hidden>
           <div class="row"><span class="pill" id="verdictPill"></span><span class="range" id="gapTxt"></span></div>
           <p id="verdictMsg"></p>
